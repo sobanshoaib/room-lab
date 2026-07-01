@@ -37,3 +37,7 @@ target/
 
 # JetBrains IDEs (optional)
 # .idea/
+/.vscode
+/.embuild
+/target
+/Cargo.lock
