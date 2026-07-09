@@ -10,12 +10,24 @@ fn main() {
 
     let peripherals = Peripherals::take().unwrap();
     let pins = peripherals.pins;
-    let mut sensor = PinDriver::input_output_od(pins.gpio13, Pull::Down).unwrap();
+
+    //temperature and humidity sensor
+    let mut temp_sensor = PinDriver::input_output_od(pins.gpio13, Pull::Down).unwrap();
     FreeRtos::delay_ms(1000);
 
+    //motion sensor
+    let motion_sensor = PinDriver::input(pins.gpio14, Pull::Down).unwrap();
+    let mut motion_led = PinDriver::output(pins.gpio12).unwrap();
+
     loop {
-        let value = esp_idf_dht::read(&mut sensor).unwrap();
-        log::info!("humidity = {} %, temperature = {} °C", value.humidity, value.temperature);
+        let temp_value = esp_idf_dht::read(&mut temp_sensor).unwrap();
+        log::info!("humidity = {} %, temperature = {} °C", temp_value.humidity, temp_value.temperature);
+
+        if motion_sensor.is_high() {
+            motion_led.set_high().unwrap();
+        } else {
+            motion_led.set_low().unwrap();
+        }
         FreeRtos::delay_ms(5000);
     }
 
